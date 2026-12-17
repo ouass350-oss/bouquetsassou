@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Un bouquet pour Sassou</title>
+<meta name="claude:search" content="Un bouquet animé de lys et de roses en particules, emballé de papier rose, avec un papillon bleu sur fond noir. On le fait tourner au doigt et on touche l’écran pour le voir refleurir. Fleurs virtuelles à offrir.">
+<link href="https://fonts.googleapis.com/css2?family=Parisienne&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+p{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));margin:0;padding:0 20px;text-align:center;color:#ffd3e0;font:clamp(22px,6vw,34px) Parisienne,cursive;pointer-events:none}
+</style></head><body>
+<canvas id="c" aria-label="Bouquet de lys et de roses qui éclot"></canvas>
+<p>Des fleurs qui ne fanent jamais, pour toi Sassou</p>
+<script>
+const P=[],R=Math.random,TAU=Math.PI*2;
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*Math.max(0,Math.min(1,t)));
+function add(p,c,d){const a=R()*TAU,r=3+R()*3;P.push({p,c,d:d+R()*.5,s:[Math.cos(a)*r,(R()-.5)*7,Math.sin(a)*r]})}
+const norm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function frame(n){const u=norm(cross(n,Math.abs(n[1])>.9?[1,0,0]:[0,1,0]));return[u,cross(n,u),n]}
+const at=(o,F,x,y,z)=>[0,1,2].map(i=>o[i]+F[0][i]*x+F[1][i]*y+F[2][i]*z);
+function lily(o,n,d){const F=frame(n),spin=R()*TAU;
+ for(let k=0;k<6;k++){const A=spin+k*TAU/6,L=k%2?.55:.62,W=k%2?.17:.13;
+  for(let i=0;i<300;i++){const s=R(),w=R()*2-1,r=.03+s*L,q=w*W*Math.sin(Math.PI*Math.pow(s,.8)),
+   h=.3*Math.sin(s*2.2)-.14*s*s*s+.06*w*w;
+   let col=mix([150,10,70],[235,90,145],s*1.6);col=mix(col,[255,232,238],(Math.abs(w)-.45)*2);
+   if(Math.abs(w)<.08)col=[255,205,200];if(s<.55&&R()<.05)col=[100,0,40];
+   const sh=.8+.25*s+(k%2?.05:-.05);
+   add(at(o,F,Math.cos(A)*r-Math.sin(A)*q,Math.sin(A)*r+Math.cos(A)*q,h),col.map(v=>v*sh),d)}}
+ for(let k=0;k<6;k++){const A=spin+k*TAU/6+.4;
+  for(let i=0;i<22;i++){const s=i/22,tip=i>17,x=Math.cos(A)*s*.22,y=Math.sin(A)*s*.22;
+   add(at(o,F,x+(tip?R()*.04:0),y+(tip?R()*.04:0),.08+s*.34),tip?[160,70,20]:[225,235,170],d+.4)}}}
+function rose(o,n,light,dark,d){const F=frame(n);
+ for(let k=0;k<22;k++){const q=k/21,A=k*2.4,r=.05+.28*q,h=.22-.18*q*q;
+  for(let i=0;i<70;i++){const u=R()*2-1,v=R(),a=A+u*(1.1-.3*q),rr=r*(.7+.3*v)+.03*v*v,e=1-.25*u*u;
+   add(at(o,F,Math.cos(a)*rr,Math.sin(a)*rr,h*v*e),mix(dark,light,v*v*.9+q*.3),d)}}}
+/* papier plissé */
+for(let i=0;i<11000;i++){const t=R(),a=R()*TAU,y=-2.5+t*2.75;
+ const neck=-1.6,r=y<neck?.2+(neck-y)*.55:.2+Math.pow((y-neck)/1.85,.9)*1.4;
+ const f=Math.sin(a*14),rr=r*(1+.07*f*Math.min(1,Math.abs(y-neck)*2)),top=y+(t>.85?.18*Math.sin(a*7)*(t-.85)/.15:0);
+ let c=mix([170,85,115],[245,180,200],.5+.5*f);if(t>.965)c=[255,235,240];
+ add([Math.cos(a)*rr,top,Math.sin(a)*rr],c,t*1.2)}
+/* ruban */
+for(let i=0;i<2600;i++){const a=R()*TAU,w=R()*.09,part=i%4;let x,y,z=.33;
+ if(part<2){const s=part?1:-1,r=.24+w*.5;x=s*(.27+Math.cos(a)*r);y=-1.6+Math.sin(a)*r*.55+w;z+=.06*Math.sin(a)}
+ else if(part==2){const s=R()<.5?1:-1,t=R();x=s*(t*.35)+w;y=-1.62-t*.65;z+=t*.3}
+ else{x=Math.cos(a)*.24;z=Math.sin(a)*.24;y=-1.6+w}
+ add([x,y,z],mix([215,190,200],[255,250,252],R()),1.3)}
+/* dôme de fleurs */
+const N=34;
+for(let k=0;k<N;k++){const yy=1-(k+.5)/N*.95,r=Math.sqrt(1-yy*yy),a=k*2.39996,n=norm([Math.cos(a)*r,yy+.15,Math.sin(a)*r]);
+ const o=[Math.cos(a)*r*1.4,.05+yy*1.25,Math.sin(a)*r*1.4],d=1.4+(1-yy)*1.4;
+ if(k%5<2)lily(o.map((v,i)=>v+n[i]*.12),n,d+.3);
+ else k%2?rose(o,n,[245,215,190],[150,95,85],d):rose(o,n,[235,140,165],[115,25,60],d)}
+for(let i=0;i<5000;i++){const a=R()*TAU,yy=R(),r=Math.sqrt(1-yy*yy)*(.75+R()*.45);
+ add([Math.cos(a)*r*1.35,.05+yy*1.15,Math.sin(a)*r*1.35],mix([20,55,30],[85,125,65],R()),1.2)}
+
+const c=document.getElementById('c'),g=c.getContext('2d');
+let W,H,img,buf,z,rot=0,vel=.005,drag=null,t0=null,moved=0;
+function size(){const k=Math.min(devicePixelRatio||1,2)*.75;W=c.width=innerWidth*k|0;H=c.height=innerHeight*k|0;
+ img=g.createImageData(W,H);buf=new Uint32Array(img.data.buffer);z=new Float32Array(W*H)}
+addEventListener('resize',size);size();
+c.onpointerdown=e=>{drag=e.clientX;moved=0};
+addEventListener('pointermove',e=>{if(drag===null)return;const dx=e.clientX-drag;drag=e.clientX;moved+=Math.abs(dx);rot+=dx*.01;vel=dx*.002});
+addEventListener('pointerup',()=>{if(drag!==null&&moved<5)t0=null;drag=null});
+addEventListener('pointercancel',()=>drag=null);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(ms){
+ t0??=ms;const T=still?20:(ms-t0)/1000;
+ if(drag===null){rot+=vel;vel+=((still?0:.005)-vel)*.03}
+ buf.fill(0xff000000);z.fill(0);
+ const S=Math.min(W/4.3,H/6.2),cs=Math.cos(rot),sn=Math.sin(rot),ct=Math.cos(.32),st=Math.sin(.32),dot=Math.max(2,Math.round(S*.028));
+ const put=(x,y,Z,col,n)=>{const X=x*cs-Z*sn,Z1=x*sn+Z*cs,Y=y*ct-Z1*st,D=y*st+Z1*ct,f=8/(8-D);
+  const px=W/2+X*S*f|0,py=H*.47-(Y+.1)*S*f|0;if(px<0||py<0||px>=W-n||py>=H-n)return;
+  const l=Math.max(.45,Math.min(1.12,.85+D*.18)),C=0xff000000|Math.min(255,col[2]*l)<<16|Math.min(255,col[1]*l)<<8|Math.min(255,col[0]*l),depth=D+10;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=(py+j)*W+px+i;if(depth>z[q]){z[q]=depth;buf[q]=C}}};
+ for(const m of P){let e=Math.max(0,Math.min(1,(T-m.d)/1.8));e=1-(1-e)**3;if(!e)continue;
+  const sw=(1-e)*3,x=m.s[0]+(m.p[0]-m.s[0])*e,Z=m.s[2]+(m.p[2]-m.s[2])*e;
+  put(x*Math.cos(sw)-Z*Math.sin(sw),m.s[1]+(m.p[1]-m.s[1])*e,x*Math.sin(sw)+Z*Math.cos(sw),m.c,dot)}
+ /* papillon */
+ const b=ms/1400,flap=Math.abs(Math.sin(ms/110)),bx=Math.cos(b)*2,bz=Math.sin(b)*2,by=1.1+Math.sin(b*2.3)*.4;
+ for(let s=-1;s<=1;s+=2)for(let u=.05;u<1;u+=.07)for(let v=0;v<TAU;v+=.22){
+  const up=v<Math.PI,sx=(up?.34:.24)*u*(.5+.5*Math.abs(Math.sin(v))+.3*Math.abs(Math.cos(v))),x=s*sx*Math.cos(flap*1.2),
+   y=Math.sin(v)*u*(up?.28:.2),zz=sx*Math.sin(flap*1.2),h=b+Math.PI;
+  put(bx+x*Math.cos(h)-zz*Math.sin(h)*0,by+y,bz+x*Math.sin(h)+zz*.5,u>.85?[10,15,50]:mix([140,220,255],[25,70,210],u),dot)}
+ g.putImageData(img,0,0);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
